@@ -3,20 +3,20 @@
 
 // ---------- Datos ----------
 var productos = [
-  { id: 1,  nombre: "Chaqueta de mezclilla", categoria: "Ropa",       precio: 85000,   emoji: "🧥", imagen: "img/chaqueta.jpg" },
-  { id: 2,  nombre: "Tenis deportivos",      categoria: "Ropa",       precio: 160000,  emoji: "👟", imagen: "img/tenis.jpg" },
-  { id: 3,  nombre: "Gafas de sol",          categoria: "Ropa",       precio: 48000,   emoji: "🕶️", imagen: "img/gafas.jpg" },
-  { id: 4,  nombre: "Audífonos",             categoria: "Tecnología", precio: 230000,  emoji: "🎧", imagen: "img/audifonos.jpg" },
-  { id: 5,  nombre: "Teclado mecánico",      categoria: "Tecnología", precio: 310000,  emoji: "⌨️", imagen: "img/teclado.jpg" },
-  { id: 6,  nombre: "Portátil 14 pulgadas",  categoria: "Tecnología", precio: 1450000, emoji: "💻", imagen: "img/portatil.jpg" },
-  { id: 7,  nombre: "Cámara instantánea",    categoria: "Tecnología", precio: 380000,  emoji: "📷", imagen: "img/camara.jpg" },
-  { id: 8,  nombre: "Planta monstera",       categoria: "Hogar",      precio: 38000,   emoji: "🪴", imagen: "img/planta.jpg" },
-  { id: 9,  nombre: "Lámpara de mesa",       categoria: "Hogar",      precio: 120000,  emoji: "💡", imagen: "img/lampara.jpg" },
-  { id: 10, nombre: "Set de tazas",          categoria: "Hogar",      precio: 69000,   emoji: "☕", imagen: "img/tazas.jpg" },
-  { id: 11, nombre: "Balón de fútbol",       categoria: "Deportes",   precio: 89000,   emoji: "⚽", imagen: "img/balon.jpg" },
-  { id: 12, nombre: "Mat de yoga",           categoria: "Deportes",   precio: 54000,   emoji: "🧘", imagen: "img/yoga.jpg" },
-  { id: 13, nombre: "Novela de ciencia ficción", categoria: "Libros", precio: 32000,   emoji: "📘", imagen: "img/novela.jpg" },
-  { id: 14, nombre: "Libro de cocina",       categoria: "Libros",     precio: 58000,   emoji: "📖", imagen: "img/libro-cocina.jpg" }
+  { id: 1,  nombre: "Chaqueta de mezclilla", categoria: "Ropa",       precio: 85000,   emoji: "🧥", imagen: "https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=900&auto=format&fit=crop" },
+  { id: 2,  nombre: "Tenis deportivos",      categoria: "Ropa",       precio: 160000,  emoji: "👟", imagen: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&auto=format&fit=crop" },
+  { id: 3,  nombre: "Gafas de sol",          categoria: "Ropa",       precio: 48000,   emoji: "🕶️", imagen: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=900&auto=format&fit=crop" },
+  { id: 4,  nombre: "Audífonos",             categoria: "Tecnología", precio: 230000,  emoji: "🎧", imagen: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&auto=format&fit=crop" },
+  { id: 5,  nombre: "Teclado mecánico",      categoria: "Tecnología", precio: 310000,  emoji: "⌨️", imagen: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=900&auto=format&fit=crop" },
+  { id: 6,  nombre: "Portátil 14 pulgadas",  categoria: "Tecnología", precio: 1450000, emoji: "💻", imagen: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&auto=format&fit=crop" },
+  { id: 7,  nombre: "Cámara instantánea",    categoria: "Tecnología", precio: 380000,  emoji: "📷", imagen: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=900&auto=format&fit=crop" },
+  { id: 8,  nombre: "Planta monstera",       categoria: "Hogar",      precio: 38000,   emoji: "🪴", imagen: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=900&auto=format&fit=crop" },
+  { id: 9,  nombre: "Lámpara de mesa",       categoria: "Hogar",      precio: 120000,  emoji: "💡", imagen: "https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=900&auto=format&fit=crop" },
+  { id: 10, nombre: "Set de tazas",          categoria: "Hogar",      precio: 69000,   emoji: "☕", imagen: "https://images.unsplash.com/photo-1514228742587-6b1558f6122b?w=900&auto=format&fit=crop" },
+  { id: 11, nombre: "Balón de fútbol",       categoria: "Deportes",   precio: 89000,   emoji: "⚽", imagen: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=900&auto=format&fit=crop" },
+  { id: 12, nombre: "Mat de yoga",           categoria: "Deportes",   precio: 54000,   emoji: "🧘", imagen: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=900&auto=format&fit=crop" },
+  { id: 13, nombre: "Novela de ciencia ficción", categoria: "Libros", precio: 32000,   emoji: "📘", imagen: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=900&auto=format&fit=crop" },
+  { id: 14, nombre: "Libro de cocina",       categoria: "Libros",     precio: 58000,   emoji: "📖", imagen: "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=900&auto=format&fit=crop" }
 ];
 
 // El carrito guarda objetos así: { id: 1, cantidad: 2 }
@@ -39,12 +39,15 @@ for (var n = 0; n < productos.length; n++) {
 
 // Copia de la lista original (sirve para recuperar las fotos de los productos base)
 var productosBase = productos;
+var productosLocales = [];
 
 // Si los vendedores ya publicaron productos, usamos la lista guardada
 try {
   var prodGuardados = localStorage.getItem("maxtienda_productos");
   if (prodGuardados) {
-    productos = JSON.parse(prodGuardados);
+    var guardadosLista = JSON.parse(prodGuardados);
+    productosLocales = guardadosLista.filter(function (p) { return !!p.dueno; });
+    productos = productosBase.concat(productosLocales);
     for (var a = 0; a < productos.length; a++) {
       if (!productos[a].imagen) {
         for (var b = 0; b < productosBase.length; b++) {
@@ -243,7 +246,7 @@ function pedirAlServidor() {
       if (miPedido != numeroPedido) {
         return; // llegó una respuesta vieja, la ignoramos
       }
-      var lista = [];
+      var lista = datos.length ? productosLocales.slice() : productosBase.slice().concat(productosLocales);
       for (var i = 0; i < datos.length; i++) {
         var p = convertirProducto(datos[i]);
         lista.push(p);
@@ -279,7 +282,7 @@ function guardarCarrito() {
 
 function guardarProductos() {
   try {
-    localStorage.setItem("maxtienda_productos", JSON.stringify(productos));
+    localStorage.setItem("maxtienda_productos", JSON.stringify(productosLocales));
     return true;
   } catch (e) {
     return false; // por ejemplo, si ya no hay espacio en el navegador
@@ -559,8 +562,10 @@ function mostrarPanel() {
     html += '<div class="fila-prod">';
     html += '  <div class="mini">' + htmlFoto(p) + '</div>';
     html += '  <div class="campo grande"><small>Nombre</small><input type="text" id="nom' + p.id + '" value="' + escapar(p.nombre) + '"></div>';
+    html += '  <div class="campo"><small>Categoría</small><input type="text" id="cat' + p.id + '" value="' + escapar(p.categoria) + '"></div>';
     html += '  <div class="campo"><small>Precio</small><input type="number" min="0" id="pre' + p.id + '" value="' + p.precio + '"></div>';
     html += '  <div class="campo"><small>Cantidad</small><input type="number" min="0" id="sto' + p.id + '" value="' + p.stock + '"></div>';
+    html += '  <div class="campo grande"><small>Descripción</small><input type="text" id="des' + p.id + '" value="' + escapar(p.descripcion || "") + '"></div>';
     html += '  <label class="boton-foto">📷 Foto<input type="file" accept="image/*" hidden onchange="cambiarFoto(' + p.id + ', this)"></label>';
     html += '  <button onclick="guardarCambios(' + p.id + ')">Guardar</button>';
     html += '  <button class="rojo" onclick="eliminarProducto(' + p.id + ')">Eliminar</button>';
@@ -577,10 +582,11 @@ function publicarProducto() {
   var categoria = document.getElementById("pCategoria").value.trim();
   var precio = Number(document.getElementById("pPrecio").value);
   var stock = Math.floor(Number(document.getElementById("pStock").value));
+  var descripcion = document.getElementById("pDescripcion").value.trim();
   var emoji = document.getElementById("pEmoji").value.trim();
 
-  if (nombre == "" || categoria == "" || !(precio > 0) || !(stock >= 1)) {
-    avisar("Completa nombre, categoría, precio y cantidad (mínimo 1)");
+  if (nombre == "" || categoria == "" || descripcion == "" || !(precio > 0) || !(stock >= 0)) {
+    avisar("Completa nombre, categoría, descripción, precio y cantidad");
     return;
   }
   if (emoji == "") {
@@ -597,9 +603,12 @@ function publicarProducto() {
     vendedor: u.nombre,
     dueno: sesion,
     stock: stock,
+    descripcion: descripcion,
     imagen: fotoNueva
   });
+  productosLocales.push(productos[productos.length - 1]);
   if (!guardarProductos()) {
+    productosLocales.pop();
     productos.pop();
     avisar("No hay espacio para guardar. Prueba con una foto más pequeña");
     return;
@@ -609,6 +618,7 @@ function publicarProducto() {
   document.getElementById("pCategoria").value = "";
   document.getElementById("pPrecio").value = "";
   document.getElementById("pStock").value = "";
+  document.getElementById("pDescripcion").value = "";
   document.getElementById("pEmoji").value = "";
   document.getElementById("pFoto").value = "";
   document.getElementById("pVista").classList.add("oculto");
@@ -623,17 +633,21 @@ function publicarProducto() {
 function guardarCambios(id) {
   var p = buscarProducto(id);
   var nombre = document.getElementById("nom" + id).value.trim();
+  var categoria = document.getElementById("cat" + id).value.trim();
   var precio = Number(document.getElementById("pre" + id).value);
   var stock = Math.floor(Number(document.getElementById("sto" + id).value));
+  var descripcion = document.getElementById("des" + id).value.trim();
 
-  if (nombre == "" || !(precio > 0) || !(stock >= 0)) {
+  if (nombre == "" || categoria == "" || descripcion == "" || !(precio > 0) || !(stock >= 0)) {
     avisar("Revisa el nombre, el precio y la cantidad");
     return;
   }
 
   p.nombre = nombre;
+  p.categoria = categoria;
   p.precio = precio;
   p.stock = stock;
+  p.descripcion = descripcion;
   guardarProductos();
   mostrarProductos();
   mostrarCarrito();
@@ -648,6 +662,7 @@ function eliminarProducto(id) {
     }
   }
   productos = nuevos;
+  productosLocales = productosLocales.filter(function (p) { return p.id != id; });
   guardarProductos();
   cargarCategorias();
   mostrarProductos();
@@ -709,11 +724,9 @@ document.getElementById("pFoto").addEventListener("change", function () {
 
 // ---------- Iniciar la página ----------
 if (modoApi) {
-  // Con servidor, los productos los publica el módulo de vendedores (Equipo 4),
-  // así que aquí se oculta el botón de vendedor
-  productos = [];
-  document.getElementById("btnLogin").classList.add("oculto");
+  // El catálogo público viene de la API; el panel mantiene publicaciones locales del vendedor.
   pedirAlServidor();
+  actualizarSesion();
 } else {
   cargarCategorias();
   mostrarProductos();
