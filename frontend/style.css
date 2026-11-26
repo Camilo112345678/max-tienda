@@ -370,3 +370,11 @@ button {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+
+/* Mejoras del panel del vendedor y diseño adaptable */
+#panel .formulario textarea { width:100%; min-height:76px; padding:10px; border:1px solid #ccc; border-radius:6px; font:inherit; resize:vertical; }
+#misProductos { display:grid; gap:12px; }
+#misProductos .fila-prod { background:#f7f8fb; border:1px solid #e2e6ef; border-radius:8px; padding:12px; }
+.fila-prod .campo.grande { min-width:190px; }
+@media(max-width:600px) { header { padding:12px; gap:8px; } header h1 { width:100%; } #buscador { flex-basis:100%; } #productos { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0 10px 24px; gap:10px; } .tarjeta { padding:10px; } .tarjeta .imagen { height:130px; } #panel { margin:10px; } }
