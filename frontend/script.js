@@ -38,6 +38,25 @@ for (var n = 0; n < productos.length; n++) {
 }
 
 // Copia de la lista original (sirve para recuperar las fotos de los productos base)
+var descripcionesDemo = [
+  "Chaqueta versátil para combinar en cualquier ocasión.",
+  "Tenis deportivos cómodos para uso diario y actividad física.",
+  "Gafas de sol con diseño moderno para uso cotidiano.",
+  "Audífonos para disfrutar música, clases y llamadas.",
+  "Teclado ideal para estudio, oficina y videojuegos.",
+  "Portátil para trabajo, estudio y entretenimiento.",
+  "Cámara compacta para capturar tus mejores momentos.",
+  "Planta decorativa para darle vida a tus espacios.",
+  "Lámpara de mesa para iluminar tu habitación o escritorio.",
+  "Set de tazas para disfrutar bebidas calientes.",
+  "Balón para entrenamientos y partidos recreativos.",
+  "Mat antideslizante para tus sesiones de yoga.",
+  "Novela para disfrutar una buena lectura.",
+  "Libro con recetas e ideas para cocinar en casa."
+];
+for (var d = 0; d < productos.length; d++) {
+  productos[d].descripcion = descripcionesDemo[d];
+}
 var productosBase = productos;
 var productosLocales = [];
 
