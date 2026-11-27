@@ -205,6 +205,7 @@ function mostrarProductos() {
 
 // Convierte un producto de la API al formato que usa la página
 function convertirProducto(item) {
+  var claveVendedor = sesion ? localStorage.getItem("maxtienda_vendedor_id_" + sesion) : "";
   return {
     id: item.id,
     nombre: item.nombre,
@@ -213,8 +214,9 @@ function convertirProducto(item) {
     emoji: emojisCategoria[item.categoria] || "🛍️",
     imagen: item.imagen_url || "",
     vendedor: item.nombre_vendedor || "Vendedor",
-    dueno: "",
-    stock: item.stock,
+    dueno: (claveVendedor && item.vendedor_id === claveVendedor) ? sesion : "",
+    vendedor_id: item.vendedor_id || "",
+    stock: Number(item.stock || 0),
     descripcion: item.descripcion || ""
   };
 }
@@ -265,7 +267,7 @@ function pedirAlServidor() {
       if (miPedido != numeroPedido) {
         return; // llegó una respuesta vieja, la ignoramos
       }
-      var lista = datos.length ? productosLocales.slice() : productosBase.slice().concat(productosLocales);
+      var lista = datos.length ? [] : productosBase.slice();
       for (var i = 0; i < datos.length; i++) {
         var p = convertirProducto(datos[i]);
         lista.push(p);
@@ -274,6 +276,7 @@ function pedirAlServidor() {
       cargarCategorias();
       mostrarCarrito();
       dibujarProductos(lista);
+      if (sesion) mostrarPanel();
     })
     .catch(function () {
       if (miPedido != numeroPedido) {
@@ -603,52 +606,77 @@ function publicarProducto() {
   var stock = Math.floor(Number(document.getElementById("pStock").value));
   var descripcion = document.getElementById("pDescripcion").value.trim();
   var emoji = document.getElementById("pEmoji").value.trim();
+  var u = buscarUsuario(sesion);
 
+  if (!u) {
+    avisar("Inicia sesión nuevamente para publicar");
+    return;
+  }
   if (nombre == "" || categoria == "" || descripcion == "" || !(precio > 0) || !(stock >= 0)) {
     avisar("Completa nombre, categoría, descripción, precio y cantidad");
     return;
   }
-  if (emoji == "") {
-    emoji = "🎁";
-  }
+  if (emoji == "") emoji = "🎁";
 
-  var u = buscarUsuario(sesion);
-  productos.push({
-    id: Date.now(),
+  var producto = {
     nombre: nombre,
     categoria: categoria,
     precio: precio,
-    emoji: emoji,
-    vendedor: u.nombre,
-    dueno: sesion,
     stock: stock,
     descripcion: descripcion,
-    imagen: fotoNueva
-  });
-  productosLocales.push(productos[productos.length - 1]);
-  if (!guardarProductos()) {
-    productosLocales.pop();
-    productos.pop();
-    avisar("No hay espacio para guardar. Prueba con una foto más pequeña");
+    imagen_url: fotoNueva,
+    nombre_vendedor: u.nombre,
+    vendedor_email: sesion
+  };
+
+  if (!modoApi) {
+    avisar("Para guardar productos en Supabase, abre la versión conectada al servidor");
     return;
   }
 
-  document.getElementById("pNombre").value = "";
-  document.getElementById("pCategoria").value = "";
-  document.getElementById("pPrecio").value = "";
-  document.getElementById("pStock").value = "";
-  document.getElementById("pDescripcion").value = "";
-  document.getElementById("pEmoji").value = "";
-  document.getElementById("pFoto").value = "";
-  document.getElementById("pVista").classList.add("oculto");
-  fotoNueva = "";
-
-  cargarCategorias();
-  mostrarProductos();
-  mostrarPanel();
-  avisar("Producto publicado ✅");
+  var boton = document.getElementById("btnPublicar");
+  boton.disabled = true;
+  boton.textContent = "Guardando...";
+  fetch(API_URL + "/catalogo/vendedor", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(producto)
+  })
+    .then(function (respuesta) {
+      return respuesta.json().then(function (datos) {
+        if (!respuesta.ok) throw new Error(datos.detail || "No se pudo guardar el producto");
+        return datos;
+      });
+    })
+    .then(function (guardado) {
+      if (guardado.vendedor_id) {
+        localStorage.setItem("maxtienda_vendedor_id_" + sesion, guardado.vendedor_id);
+      }
+      var nuevo = convertirProducto(guardado);
+      nuevo.dueno = sesion;
+      guardarEnLista(nuevo);
+      document.getElementById("pNombre").value = "";
+      document.getElementById("pCategoria").value = "";
+      document.getElementById("pPrecio").value = "";
+      document.getElementById("pStock").value = "";
+      document.getElementById("pDescripcion").value = "";
+      document.getElementById("pEmoji").value = "";
+      document.getElementById("pFoto").value = "";
+      document.getElementById("pVista").classList.add("oculto");
+      fotoNueva = "";
+      cargarCategorias();
+      mostrarProductos();
+      mostrarPanel();
+      avisar("Producto guardado en Supabase ✅");
+    })
+    .catch(function (error) {
+      avisar("Error al guardar: " + error.message);
+    })
+    .finally(function () {
+      boton.disabled = false;
+      boton.textContent = "Publicar";
+    });
 }
-
 function guardarCambios(id) {
   var p = buscarProducto(id);
   var nombre = document.getElementById("nom" + id).value.trim();
