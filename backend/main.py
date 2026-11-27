@@ -110,6 +110,13 @@ def publicar_producto_vendedor(payload: Any = Body(...)):
     nombre_vendedor = str(payload.get("nombre_vendedor") or "").strip()
     correo = str(payload.get("vendedor_email") or "").strip().lower()
     imagen = str(payload.get("imagen_url") or "")
+    imagenes = payload.get("imagenes_url") or ([imagen] if imagen else [])
+    if not isinstance(imagenes, list) or not all(isinstance(x, str) for x in imagenes):
+        raise HTTPException(status_code=400, detail="imagenes_url debe ser una lista de imágenes")
+    if len(imagenes) > 8 or sum(len(x) for x in imagenes) > 5000000:
+        raise HTTPException(status_code=413, detail="Máximo 8 fotos y 5 MB en total")
+    if not imagen and imagenes:
+        imagen = imagenes[0]
     try:
         precio = float(payload.get("precio"))
         stock = int(payload.get("stock"))
@@ -138,6 +145,7 @@ def publicar_producto_vendedor(payload: Any = Body(...)):
         "precio": precio,
         "stock": stock,
         "imagen_url": imagen,
+        "imagenes_url": imagenes,
         "activo": True,
         "actualizado_en": ahora,
     }
