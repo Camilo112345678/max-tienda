@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Optional, Any
+from uuid import UUID, uuid5, NAMESPACE_URL
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Body
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import supabase
@@ -21,12 +22,13 @@ app.add_middleware(
 
 @app.get("/health")
 def health():
-    return {
-        "status": "healthy",
-        "service": "catalogo",
-        "team": "Equipo 7",
-        "version": "1.0.0",
-    }
+    try:
+        supabase.table("cat_productos").select("id").limit(1).execute()
+        return {"status": "healthy", "service": "catalogo", "team": "Equipo 7",
+                "version": "1.1.1", "database": "connected"}
+    except Exception as exc:
+        return {"status": "degraded", "service": "catalogo", "team": "Equipo 7",
+                "version": "1.1.1", "database": "error", "detail": str(exc)[:300]}
 
 @app.get("/")
 def inicio():
@@ -94,47 +96,69 @@ def obtener_producto(id: str):
 
 
 @app.post("/api/catalogo/sincronizar")
-def sincronizar_producto(payload):
-    # Permite sincronizar un producto individual o una lista de productos.
-    productos = payload if isinstance(payload, list) else [payload]
-    if not all(isinstance(p, dict) for p in productos):
-        raise HTTPException(status_code=400, detail="El payload debe ser un producto o una lista de productos")
+def sincronizar_producto(payload: Any = Body(...)):
+    # Acepta un producto, una lista o respuestas envueltas en data/productos/results.
+    if isinstance(payload, dict):
+        for key in ("productos", "data", "results"):
+            if isinstance(payload.get(key), list):
+                payload = payload[key]
+                break
+        else:
+            payload = [payload]
+    if not isinstance(payload, list) or not all(isinstance(p, dict) for p in payload):
+        raise HTTPException(status_code=400, detail="Envía un producto o una lista de productos en JSON")
 
     importados = 0
     errores = []
-    for p in productos:
-        origen_id = p.get("id") or p.get("producto_origen_id")
-        vendedor_id = p.get("vendedor_id")
-        nombre = p.get("nombre")
-        precio = p.get("precio")
-        stock = p.get("stock", 0)
-        if not origen_id or not vendedor_id or not nombre or precio is None:
-            errores.append({"id": origen_id, "error": "Faltan id, vendedor_id, nombre o precio"})
+    for p in payload:
+        origen_raw = p.get("id") or p.get("producto_origen_id") or p.get("_id")
+        nombre = p.get("nombre") or p.get("name") or p.get("titulo")
+        precio = p.get("precio", p.get("price"))
+        if not origen_raw or not nombre or precio is None:
+            errores.append({"id": str(origen_raw) if origen_raw else None,
+                            "error": "Faltan id, nombre o precio"})
             continue
         try:
+            try:
+                origen_id = str(UUID(str(origen_raw)))
+            except (ValueError, TypeError, AttributeError):
+                origen_id = str(uuid5(NAMESPACE_URL, f"max-tienda-equipo4:{origen_raw}"))
+
+            vendedor_raw = p.get("vendedor_id") or p.get("seller_id") or p.get("usuario_id")
+            try:
+                vendedor_id = str(UUID(str(vendedor_raw))) if vendedor_raw else None
+            except (ValueError, TypeError, AttributeError):
+                vendedor_id = None
+
+            imagen = p.get("imagen_url") or p.get("imagen") or p.get("image_url") or ""
+            if isinstance(imagen, dict):
+                imagen = imagen.get("secure_url") or imagen.get("url") or imagen.get("src") or ""
+            categoria = p.get("categoria") or p.get("category") or "General"
+            if isinstance(categoria, dict):
+                categoria = categoria.get("nombre") or categoria.get("name") or "General"
+
+            registro = {
+                "producto_origen_id": origen_id,
+                "vendedor_id": vendedor_id,
+                "nombre_vendedor": p.get("nombre_vendedor") or p.get("seller_name") or "Vendedor Oficial USC",
+                "sku": str(p.get("sku") or origen_raw),
+                "nombre": str(nombre),
+                "descripcion": p.get("descripcion") or p.get("description") or "",
+                "categoria": str(categoria),
+                "precio": float(precio),
+                "stock": int(p.get("stock", p.get("cantidad", p.get("quantity", 0))) or 0),
+                "imagen_url": str(imagen),
+                "activo": bool(p.get("activo", p.get("active", True))),
+                "actualizado_en": datetime.now(timezone.utc).isoformat(),
+            }
             supabase.table("cat_productos").upsert(
-                {
-                    "producto_origen_id": origen_id,
-                    "vendedor_id": vendedor_id,
-                    "nombre_vendedor": p.get("nombre_vendedor", "Vendedor Oficial USC"),
-                    "sku": str(p.get("sku") or origen_id),
-                    "nombre": nombre,
-                    "descripcion": p.get("descripcion", ""),
-                    "categoria": p.get("categoria", "General"),
-                    "precio": precio,
-                    "stock": stock,
-                    "imagen_url": p.get("imagen_url") or p.get("imagen") or "",
-                    "activo": p.get("activo", True),
-                    "actualizado_en": datetime.now(timezone.utc).isoformat(),
-                },
-                on_conflict="producto_origen_id",
+                registro, on_conflict="producto_origen_id"
             ).execute()
             importados += 1
         except Exception as exc:
-            errores.append({"id": origen_id, "error": str(exc)})
+            errores.append({"id": str(origen_raw), "error": str(exc)[:300]})
 
-    return {"importados": importados, "errores": errores}
-
+    return {"importados": importados, "total_recibidos": len(payload), "errores": errores}
 
 @app.post("/api/catalogo/sincronizar-equipo4")
 def sincronizar_equipo4():
@@ -149,26 +173,14 @@ def sincronizar_equipo4():
     except (URLError, TimeoutError, ValueError) as exc:
         raise HTTPException(status_code=502, detail=f"No se pudo consultar Equipo 4: {exc}")
 
-    productos = data if isinstance(data, list) else data.get("productos", [])
+    if isinstance(data, list):
+        productos = data
+    elif isinstance(data, dict):
+        productos = data.get("productos") or data.get("data") or data.get("results") or []
+        if isinstance(productos, dict):
+            productos = productos.get("productos") or productos.get("items") or []
+    else:
+        productos = []
     if not isinstance(productos, list):
-        raise HTTPException(status_code=502, detail="Respuesta inesperada de Equipo 4")
-
-    # Se mapean nombres alternos conocidos; vendedor_id debe venir en origen.
-    normalizados = []
-    for p in productos:
-        if not isinstance(p, dict):
-            continue
-        normalizados.append({
-            "id": p.get("id") or p.get("producto_origen_id"),
-            "vendedor_id": p.get("vendedor_id"),
-            "nombre_vendedor": p.get("nombre_vendedor"),
-            "sku": p.get("sku"),
-            "nombre": p.get("nombre"),
-            "descripcion": p.get("descripcion", ""),
-            "categoria": p.get("categoria", "General"),
-            "precio": p.get("precio"),
-            "stock": p.get("stock", 0),
-            "imagen_url": p.get("imagen_url") or p.get("imagen") or "",
-            "activo": p.get("activo", True),
-        })
-    return sincronizar_producto(normalizados)
+        raise HTTPException(status_code=502, detail="Equipo 4 respondió en un formato no reconocido")
+    return sincronizar_producto(productos)
