@@ -160,8 +160,8 @@ function dibujarProductos(lista) {
   for (var k = 0; k < lista.length; k++) {
     var prod = lista[k];
     html += '<div class="tarjeta">';
-    html += '  <div class="imagen">' + htmlFoto(prod) + '</div>';
-    html += '  <h3>' + escapar(prod.nombre) + '</h3>';
+    html += '  <div class="imagen" role="button" tabindex="0" onclick="abrirDetalle(\'' + prod.id + '\')" onkeydown="if(event.key===\'Enter\')abrirDetalle(\'' + prod.id + '\')">' + htmlFoto(prod) + '</div>';
+    html += '  <h3><button class="enlace-producto" onclick="abrirDetalle(\'' + prod.id + '\')">' + escapar(prod.nombre) + '</button></h3>';
     html += '  <p class="categoria">' + escapar(prod.categoria) + ' · Vende ' + escapar(prod.vendedor) + '</p>';
     if (prod.descripcion) {
       html += '  <p class="descripcion">' + escapar(prod.descripcion) + '</p>';
@@ -213,6 +213,7 @@ function convertirProducto(item) {
     precio: Number(item.precio),
     emoji: emojisCategoria[item.categoria] || "🛍️",
     imagen: item.imagen_url || "",
+    imagenes: Array.isArray(item.imagenes_url) && item.imagenes_url.length ? item.imagenes_url : (item.imagen_url ? [item.imagen_url] : []),
     vendedor: item.nombre_vendedor || "Vendedor",
     dueno: (claveVendedor && item.vendedor_id === claveVendedor) ? sesion : "",
     vendedor_id: item.vendedor_id || "",
@@ -519,7 +520,7 @@ function actualizarSesion() {
 }
 
 // ---------- Fotos de los productos ----------
-var fotoNueva = ""; // foto elegida en el formulario (se guarda como texto)
+var fotoNueva = ""; // foto principal\nvar fotosNuevas = []; // galería del producto
 
 // Devuelve el emoji y, encima, la foto (si la foto no carga, se ve el emoji)
 function htmlFoto(p) {
@@ -569,6 +570,46 @@ function cambiarFoto(id, input) {
     mostrarPanel();
     avisar("Foto actualizada ✅");
   });
+}
+
+
+function abrirDetalle(id) {
+  var p = buscarProducto(id);
+  if (!p) return;
+  var fotos = (p.imagenes && p.imagenes.length) ? p.imagenes : (p.imagen ? [p.imagen] : []);
+  var galeria = fotos.map(function (foto, i) {
+    return '<img class="detalle-miniatura" src="' + escapar(foto) + '" alt="Foto ' + (i+1) + '" onclick="cambiarFotoDetalle(\'' + id + '\',' + i + ')">';
+  }).join("");
+  document.getElementById("detalleContenido").innerHTML =
+    '<div class="detalle-galeria"><div class="detalle-principal" id="detallePrincipal">' +
+    (fotos.length ? '<img src="' + escapar(fotos[0]) + '" alt="' + escapar(p.nombre) + '">' : '<span>' + escapar(p.emoji || "🛍️") + '</span>') +
+    '</div><div class="detalle-miniaturas">' + galeria + '</div></div>' +
+    '<div class="detalle-info"><p class="categoria">' + escapar(p.categoria) + ' · Vende ' + escapar(p.vendedor || "Vendedor") + '</p>' +
+    '<h2>' + escapar(p.nombre) + '</h2><p class="precio">' + formatearPrecio(p.precio) + '</p>' +
+    '<p>' + escapar(p.descripcion || "Sin descripción") + '</p><p class="stock">' + (p.stock > 0 ? 'Disponibles: ' + p.stock : 'Agotado') + '</p>' +
+    (p.stock > 0 ? '<button onclick="agregarAlCarrito(\'' + id + '\')">Agregar al carrito</button>' : '') + '</div>';
+  document.getElementById("detalleProducto").classList.remove("oculto");
+}
+function cambiarFotoDetalle(id, indice) {
+  var p = buscarProducto(id);
+  var fotos = p && p.imagenes && p.imagenes.length ? p.imagenes : (p && p.imagen ? [p.imagen] : []);
+  if (fotos[indice]) document.getElementById("detallePrincipal").innerHTML = '<img src="' + escapar(fotos[indice]) + '" alt="' + escapar(p.nombre) + '">';
+}
+function cerrarDetalle() {
+  document.getElementById("detalleProducto").classList.add("oculto");
+}
+function leerVariasFotos(archivos, callback) {
+  var lista = Array.prototype.slice.call(archivos || []).slice(0, 8);
+  if (!lista.length) { callback([]); return; }
+  var resultado = [];
+  var indice = 0;
+  function siguiente() {
+    if (indice >= lista.length) { callback(resultado); return; }
+    leerFoto(lista[indice], function (foto) {
+      resultado.push(foto); indice++; siguiente();
+    });
+  }
+  siguiente();
 }
 
 // ---------- Panel del vendedor ----------
@@ -624,7 +665,8 @@ function publicarProducto() {
     precio: precio,
     stock: stock,
     descripcion: descripcion,
-    imagen_url: fotoNueva,
+    imagen_url: fotoNueva || (fotosNuevas[0] || ""),
+    imagenes_url: fotosNuevas.length ? fotosNuevas : (fotoNueva ? [fotoNueva] : []),
     nombre_vendedor: u.nombre,
     vendedor_email: sesion
   };
@@ -661,9 +703,12 @@ function publicarProducto() {
       document.getElementById("pStock").value = "";
       document.getElementById("pDescripcion").value = "";
       document.getElementById("pEmoji").value = "";
-      document.getElementById("pFoto").value = "";
+      document.getElementById("pFotos").value = "";
+      document.getElementById("pVista").classList.add("oculto");
+      document.getElementById("pGaleriaVista").innerHTML = "";
       document.getElementById("pVista").classList.add("oculto");
       fotoNueva = "";
+      fotosNuevas = [];
       cargarCategorias();
       mostrarProductos();
       mostrarPanel();
@@ -760,13 +805,19 @@ document.getElementById("btnCerrarPanel").addEventListener("click", function () 
   document.getElementById("panel").classList.add("oculto");
 });
 document.getElementById("btnPublicar").addEventListener("click", publicarProducto);
-document.getElementById("pFoto").addEventListener("change", function () {
-  leerFoto(this.files[0], function (foto) {
-    fotoNueva = foto;
+document.getElementById("pFotos").addEventListener("change", function () {
+  leerVariasFotos(this.files, function (fotos) {
+    fotosNuevas = fotos;
+    fotoNueva = fotos[0] || "";
     var vista = document.getElementById("pVista");
-    vista.src = foto;
-    vista.classList.remove("oculto");
-  });
+    if (fotoNueva) { vista.src = fotoNueva; vista.classList.remove("oculto"); }
+    document.getElementById("pGaleriaVista").innerHTML = fotos.slice(1).map(function(f){ return '<img class="miniatura" src="' + escapar(f) + '" alt="Foto adicional">'; }).join("");
+    if (this.files && this.files.length > 8) avisar("Solo se guardan las primeras 8 fotos");
+  }.bind(this));
+});
+document.getElementById("btnCerrarDetalle").addEventListener("click", cerrarDetalle);
+document.getElementById("detalleProducto").addEventListener("click", function(e) {
+  if (e.target === this) cerrarDetalle();
 });
 
 // ---------- Iniciar la página ----------
