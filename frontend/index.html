@@ -34,8 +34,9 @@
       <textarea id="pDescripcion" placeholder="Descripción del producto" rows="3"></textarea>
       <input type="text" id="pEmoji" placeholder="Emoji (por si no hay foto)" maxlength="4">
       <div class="campo-foto">
-        <label>Foto del producto: <input type="file" id="pFoto" accept="image/*"></label>
-        <img id="pVista" class="miniatura oculto" alt="Vista previa de la foto">
+        <label>Fotos del producto (máximo 8): <input type="file" id="pFotos" accept="image/*" multiple></label>
+        <img id="pVista" class="miniatura oculto" alt="Vista previa de la foto principal">
+        <div id="pGaleriaVista" class="detalle-miniaturas"></div>
       </div>
       <button id="btnPublicar">Publicar</button>
     </div>
@@ -90,6 +91,13 @@
       <button id="btnEntrar">Entrar</button>
       <button id="btnCancelarLogin" class="gris">Cancelar</button>
       <p><button id="cambiarModo" class="enlace">¿No tienes cuenta? Regístrate</button></p>
+    </div>
+  </div>
+
+  <div id="detalleProducto" class="modal oculto">
+    <div class="caja-detalle">
+      <button id="btnCerrarDetalle" class="gris cerrar-detalle">✕ Cerrar</button>
+      <div id="detalleContenido"></div>
     </div>
   </div>
 
