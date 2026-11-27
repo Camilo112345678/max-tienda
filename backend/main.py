@@ -95,6 +95,65 @@ def obtener_producto(id: str):
     return producto
 
 
+
+@app.post("/api/catalogo/vendedor")
+def publicar_producto_vendedor(payload: Any = Body(...)):
+    """Publica un producto del vendedor directamente en Supabase."""
+    from uuid import uuid4
+
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="El cuerpo debe ser un objeto JSON")
+
+    nombre = str(payload.get("nombre") or "").strip()
+    categoria = str(payload.get("categoria") or "").strip()
+    descripcion = str(payload.get("descripcion") or "").strip()
+    nombre_vendedor = str(payload.get("nombre_vendedor") or "").strip()
+    correo = str(payload.get("vendedor_email") or "").strip().lower()
+    imagen = str(payload.get("imagen_url") or "")
+    try:
+        precio = float(payload.get("precio"))
+        stock = int(payload.get("stock"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Precio y cantidad deben ser números")
+
+    if not nombre or not categoria or not descripcion or not nombre_vendedor or not correo:
+        raise HTTPException(status_code=400, detail="Faltan datos obligatorios del producto o vendedor")
+    if precio <= 0 or stock < 0:
+        raise HTTPException(status_code=400, detail="El precio debe ser mayor a cero y la cantidad no puede ser negativa")
+    if len(imagen) > 1500000:
+        raise HTTPException(status_code=413, detail="La imagen es demasiado grande; selecciona una foto más pequeña")
+
+    # Identificador estable del vendedor para asociar sus publicaciones.
+    vendedor_id = str(uuid5(NAMESPACE_URL, f"max-tienda-vendedor:{correo}"))
+    producto_id = str(uuid4())
+    ahora = datetime.now(timezone.utc).isoformat()
+    registro = {
+        "producto_origen_id": producto_id,
+        "vendedor_id": vendedor_id,
+        "nombre_vendedor": nombre_vendedor,
+        "sku": f"VEN-{producto_id[:8].upper()}",
+        "nombre": nombre,
+        "descripcion": descripcion,
+        "categoria": categoria,
+        "precio": precio,
+        "stock": stock,
+        "imagen_url": imagen,
+        "activo": True,
+        "actualizado_en": ahora,
+    }
+    try:
+        respuesta = supabase.table("cat_productos").insert(registro).execute()
+        if not respuesta.data:
+            raise HTTPException(status_code=500, detail="Supabase no devolvió el producto guardado")
+        producto = respuesta.data[0]
+        producto["vendedor_email"] = correo
+        return producto
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"No se pudo guardar el producto en Supabase: {str(exc)[:300]}")
+
+
 @app.post("/api/catalogo/sincronizar")
 def sincronizar_producto(payload: Any = Body(...)):
     # Acepta un producto, una lista o respuestas envueltas en data/productos/results.
