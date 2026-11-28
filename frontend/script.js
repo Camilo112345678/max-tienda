@@ -526,7 +526,8 @@ function actualizarSesion() {
 }
 
 // ---------- Fotos de los productos ----------
-var fotoNueva = ""; // foto principal\nvar fotosNuevas = []; // galería del producto
+var fotoNueva = ""; // foto principal
+var fotosNuevas = []; // galería del producto
 
 // Devuelve el emoji y, encima, la foto (si la foto no carga, se ve el emoji)
 function htmlFoto(p) {
@@ -749,7 +750,8 @@ function guardarCambios(id) {
     return;
   }
 
-  var boton = document.querySelector('#misProductos button[onclick*="guardarCambios(\\'' + id + '\\')"]');
+  var fila = document.getElementById("nom" + id).closest(".fila-prod");
+  var boton = fila ? fila.querySelector("button") : null;
   var cambios = { nombre: nombre, categoria: categoria, precio: precio, stock: stock,
     descripcion: descripcion, vendedor_email: sesion,
     vendedor_id: localStorage.getItem("maxtienda_vendedor_id_" + sesion) || "" };
