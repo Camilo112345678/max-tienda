@@ -268,12 +268,18 @@ function pedirAlServidor() {
       if (miPedido != numeroPedido) {
         return; // llegó una respuesta vieja, la ignoramos
       }
+      // La respuesta del servidor es la fuente de verdad: reconstruimos los productos
+      // publicados para quitar del panel los que ya fueron desactivados en Supabase.
+      productos = productosBase.slice();
+      productosLocales = [];
       var lista = datos.length ? [] : productosBase.slice();
       for (var i = 0; i < datos.length; i++) {
         var p = convertirProducto(datos[i]);
         lista.push(p);
-        guardarEnLista(p);
+        productos.push(p);
+        if (p.dueno) productosLocales.push(p);
       }
+      guardarProductos();
       cargarCategorias();
       mostrarCarrito();
       dibujarProductos(lista);
