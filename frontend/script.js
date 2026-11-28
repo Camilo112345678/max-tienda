@@ -747,20 +747,41 @@ function guardarCambios(id) {
 }
 
 function eliminarProducto(id) {
-  var nuevos = [];
-  for (var i = 0; i < productos.length; i++) {
-    if (productos[i].id != id) {
-      nuevos.push(productos[i]);
-    }
+  var producto = buscarProducto(id);
+  if (!producto) {
+    avisar("No se encontró el producto");
+    return;
   }
-  productos = nuevos;
-  productosLocales = productosLocales.filter(function (p) { return p.id != id; });
-  guardarProductos();
-  cargarCategorias();
-  mostrarProductos();
-  mostrarCarrito();
-  mostrarPanel();
-  avisar("Producto eliminado");
+  if (!confirm("¿Seguro que deseas retirar este producto del catálogo?")) return;
+  if (!modoApi || !sesion) {
+    avisar("Inicia sesión en la versión conectada para eliminar productos");
+    return;
+  }
+
+  fetch(API_URL + "/catalogo/" + encodeURIComponent(id), {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vendedor_email: sesion })
+  })
+    .then(function (respuesta) {
+      return respuesta.json().then(function (datos) {
+        if (!respuesta.ok) throw new Error(datos.detail || "No se pudo eliminar el producto");
+        return datos;
+      });
+    })
+    .then(function () {
+      productos = productos.filter(function (p) { return p.id != id; });
+      productosLocales = productosLocales.filter(function (p) { return p.id != id; });
+      guardarProductos();
+      cargarCategorias();
+      mostrarProductos();
+      mostrarCarrito();
+      mostrarPanel();
+      avisar("Producto retirado del catálogo correctamente ✅");
+    })
+    .catch(function (error) {
+      avisar("Error al eliminar: " + error.message);
+    });
 }
 
 // ---------- Eventos ----------
