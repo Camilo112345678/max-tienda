@@ -162,6 +162,48 @@ def publicar_producto_vendedor(payload: Any = Body(...)):
         raise HTTPException(status_code=500, detail=f"No se pudo guardar el producto en Supabase: {str(exc)[:300]}")
 
 
+@app.put("/api/catalogo/{producto_id}")
+def actualizar_producto_vendedor(producto_id: str, payload: Any = Body(...)):
+    """Actualiza en Supabase una publicación del vendedor propietario."""
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Envía los datos del producto y el correo del vendedor")
+    correo = str(payload.get("vendedor_email") or "").strip().lower()
+    if not correo:
+        raise HTTPException(status_code=400, detail="Falta el correo del vendedor")
+    try:
+        UUID(producto_id)
+        precio = float(payload.get("precio"))
+        stock = int(payload.get("stock"))
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(status_code=400, detail="Identificador, precio o cantidad inválidos")
+    nombre = str(payload.get("nombre") or "").strip()
+    categoria = str(payload.get("categoria") or "").strip()
+    descripcion = str(payload.get("descripcion") or "").strip()
+    if not nombre or not categoria or not descripcion or precio <= 0 or stock < 0:
+        raise HTTPException(status_code=400, detail="Revisa nombre, categoría, descripción, precio y cantidad")
+    vendedor_id = str(uuid5(NAMESPACE_URL, f"max-tienda-vendedor:{correo}"))
+    try:
+        respuesta = (
+            supabase.table("cat_productos")
+            .update({
+                "nombre": nombre, "categoria": categoria, "descripcion": descripcion,
+                "precio": precio, "stock": stock,
+                "actualizado_en": datetime.now(timezone.utc).isoformat()
+            })
+            .eq("id", producto_id)
+            .eq("vendedor_id", vendedor_id)
+            .eq("activo", True)
+            .execute()
+        )
+        if not respuesta.data:
+            raise HTTPException(status_code=404, detail="No se encontró el producto o no pertenece a este vendedor")
+        return respuesta.data[0]
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"No se pudieron guardar los cambios: {str(exc)[:300]}")
+
+
 @app.delete("/api/catalogo/{producto_id}")
 def eliminar_producto_vendedor(producto_id: str, payload: Any = Body(...)):
     """Desactiva la publicación si pertenece al vendedor que la solicita."""
