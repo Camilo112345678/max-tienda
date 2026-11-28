@@ -751,7 +751,8 @@ function guardarCambios(id) {
 
   var boton = document.querySelector('#misProductos button[onclick*="guardarCambios(\\'' + id + '\\')"]');
   var cambios = { nombre: nombre, categoria: categoria, precio: precio, stock: stock,
-    descripcion: descripcion, vendedor_email: sesion };
+    descripcion: descripcion, vendedor_email: sesion,
+    vendedor_id: localStorage.getItem("maxtienda_vendedor_id_" + sesion) || "" };
   if (boton) { boton.disabled = true; boton.textContent = "Guardando..."; }
 
   fetch(API_URL + "/catalogo/" + encodeURIComponent(id), {
@@ -800,7 +801,7 @@ function eliminarProducto(id) {
   fetch(API_URL + "/catalogo/" + encodeURIComponent(id), {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ vendedor_email: sesion })
+    body: JSON.stringify({ vendedor_email: sesion, vendedor_id: localStorage.getItem("maxtienda_vendedor_id_" + sesion) || "" })
   })
     .then(function (respuesta) {
       return respuesta.json().then(function (datos) {
