@@ -630,8 +630,8 @@ function mostrarPanel() {
     html += '  <div class="campo"><small>Cantidad</small><input type="number" min="0" id="sto' + p.id + '" value="' + p.stock + '"></div>';
     html += '  <div class="campo grande"><small>Descripción</small><input type="text" id="des' + p.id + '" value="' + escapar(p.descripcion || "") + '"></div>';
     html += '  <label class="boton-foto">📷 Foto<input type="file" accept="image/*" hidden onchange="cambiarFoto(' + p.id + ', this)"></label>';
-    html += '  <button onclick="guardarCambios(' + p.id + ')">Guardar</button>';
-    html += '  <button class="rojo" onclick="eliminarProducto(' + p.id + ')">Eliminar</button>';
+    html += '  <button onclick="guardarCambios(\'' + escapar(p.id) + '\')">Guardar</button>';
+    html += '  <button class="rojo" onclick="eliminarProducto(\'' + escapar(p.id) + '\')">Eliminar</button>';
     html += '</div>';
   }
   if (cuantos == 0) {
@@ -724,6 +724,10 @@ function publicarProducto() {
 }
 function guardarCambios(id) {
   var p = buscarProducto(id);
+  if (!p) {
+    avisar("No se encontró el producto");
+    return;
+  }
   var nombre = document.getElementById("nom" + id).value.trim();
   var categoria = document.getElementById("cat" + id).value.trim();
   var precio = Number(document.getElementById("pre" + id).value);
@@ -731,19 +735,48 @@ function guardarCambios(id) {
   var descripcion = document.getElementById("des" + id).value.trim();
 
   if (nombre == "" || categoria == "" || descripcion == "" || !(precio > 0) || !(stock >= 0)) {
-    avisar("Revisa el nombre, el precio y la cantidad");
+    avisar("Revisa el nombre, la categoría, la descripción, el precio y la cantidad");
+    return;
+  }
+  if (!modoApi || !sesion) {
+    avisar("Inicia sesión en la versión conectada para guardar cambios");
     return;
   }
 
-  p.nombre = nombre;
-  p.categoria = categoria;
-  p.precio = precio;
-  p.stock = stock;
-  p.descripcion = descripcion;
-  guardarProductos();
-  mostrarProductos();
-  mostrarCarrito();
-  avisar("Cambios guardados ✅");
+  var boton = document.querySelector('#misProductos button[onclick*="guardarCambios(\\'' + id + '\\')"]');
+  var cambios = { nombre: nombre, categoria: categoria, precio: precio, stock: stock,
+    descripcion: descripcion, vendedor_email: sesion };
+  if (boton) { boton.disabled = true; boton.textContent = "Guardando..."; }
+
+  fetch(API_URL + "/catalogo/" + encodeURIComponent(id), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cambios)
+  })
+    .then(function (respuesta) {
+      return respuesta.json().then(function (datos) {
+        if (!respuesta.ok) throw new Error(datos.detail || "No se pudieron guardar los cambios");
+        return datos;
+      });
+    })
+    .then(function (actualizado) {
+      p.nombre = actualizado.nombre;
+      p.categoria = actualizado.categoria;
+      p.precio = Number(actualizado.precio);
+      p.stock = Number(actualizado.stock);
+      p.descripcion = actualizado.descripcion || "";
+      cargarCategorias();
+      mostrarProductos();
+      mostrarCarrito();
+      mostrarPanel();
+      avisar("Cambios guardados en Supabase ✅");
+    })
+    .catch(function (error) {
+      avisar("Error al guardar: " + error.message);
+    })
+    .finally(function () {
+      if (boton) { boton.disabled = false; boton.textContent = "Guardar"; }
+    });
 }
 
 function eliminarProducto(id) {
