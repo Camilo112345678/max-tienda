@@ -181,7 +181,14 @@ def actualizar_producto_vendedor(producto_id: str, payload: Any = Body(...)):
     descripcion = str(payload.get("descripcion") or "").strip()
     if not nombre or not categoria or not descripcion or precio <= 0 or stock < 0:
         raise HTTPException(status_code=400, detail="Revisa nombre, categoría, descripción, precio y cantidad")
-    vendedor_id = str(uuid5(NAMESPACE_URL, f"max-tienda-vendedor:{correo}"))
+    vendedor_id_recibido = str(payload.get("vendedor_id") or "").strip()
+    if vendedor_id_recibido:
+        try:
+            vendedor_id = str(UUID(vendedor_id_recibido))
+        except (ValueError, TypeError, AttributeError):
+            raise HTTPException(status_code=400, detail="Identificador de vendedor inválido")
+    else:
+        vendedor_id = str(uuid5(NAMESPACE_URL, f"max-tienda-vendedor:{correo}"))
     try:
         respuesta = (
             supabase.table("cat_productos")
@@ -219,7 +226,14 @@ def eliminar_producto_vendedor(producto_id: str, payload: Any = Body(...)):
     except (ValueError, TypeError, AttributeError):
         raise HTTPException(status_code=400, detail="Identificador de producto inválido")
 
-    vendedor_id = str(uuid5(NAMESPACE_URL, f"max-tienda-vendedor:{correo}"))
+    vendedor_id_recibido = str(payload.get("vendedor_id") or "").strip()
+    if vendedor_id_recibido:
+        try:
+            vendedor_id = str(UUID(vendedor_id_recibido))
+        except (ValueError, TypeError, AttributeError):
+            raise HTTPException(status_code=400, detail="Identificador de vendedor inválido")
+    else:
+        vendedor_id = str(uuid5(NAMESPACE_URL, f"max-tienda-vendedor:{correo}"))
     try:
         respuesta = (
             supabase.table("cat_productos")
