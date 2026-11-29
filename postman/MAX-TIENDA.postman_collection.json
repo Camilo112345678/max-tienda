@@ -1,0 +1,144 @@
+{
+  "info": {
+    "_postman_id": "c7f0c1a2-8a7a-4f8c-9b44-7c1e7f000007",
+    "name": "MAX TIENDA - API Equipo 7",
+    "description": "Colección de pruebas para salud, catálogo, categorías, detalle, publicaciones y sincronización.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://marketplace-usc-catalogo.onrender.com"
+    },
+    {
+      "key": "productoId",
+      "value": "REEMPLAZAR_UUID_PRODUCTO"
+    },
+    {
+      "key": "vendedorEmail",
+      "value": "vendedor@ejemplo.com"
+    },
+    {
+      "key": "vendedorId",
+      "value": "REEMPLAZAR_UUID_VENDEDOR"
+    }
+  ],
+  "item": [
+    {
+      "name": "Salud",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Listar catálogo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalogo?orden=recent"
+      }
+    },
+    {
+      "name": "Buscar y filtrar catálogo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalogo?buscar=audifonos&categoria=Tecnología&precio_max=200000&orden=price_asc"
+      }
+    },
+    {
+      "name": "Listar categorías",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categorias"
+      }
+    },
+    {
+      "name": "Detalle de producto",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalogo/{{productoId}}"
+      }
+    },
+    {
+      "name": "Publicar producto vendedor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Tecnología\",\n  \"descripcion\": \"Registro de prueba para validar la API\",\n  \"precio\": 50000,\n  \"stock\": 3,\n  \"imagen_url\": \"\",\n  \"imagenes_url\": [],\n  \"nombre_vendedor\": \"Vendedor Postman\",\n  \"vendedor_email\": \"{{vendedorEmail}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/catalogo/vendedor"
+      }
+    },
+    {
+      "name": "Actualizar producto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba actualizado\",\n  \"categoria\": \"Tecnología\",\n  \"descripcion\": \"Actualización desde Postman\",\n  \"precio\": 55000,\n  \"stock\": 2,\n  \"vendedor_email\": \"{{vendedorEmail}}\",\n  \"vendedor_id\": \"{{vendedorId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/catalogo/{{productoId}}"
+      }
+    },
+    {
+      "name": "Retirar producto (baja lógica)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vendedor_email\": \"{{vendedorEmail}}\",\n  \"vendedor_id\": \"{{vendedorId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/catalogo/{{productoId}}"
+      }
+    },
+    {
+      "name": "Sincronizar producto externo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"00000000-0000-4000-8000-000000000007\",\n  \"vendedor_id\": \"00000000-0000-4000-8000-000000000008\",\n  \"nombre\": \"Producto externo de prueba\",\n  \"categoria\": \"Pruebas\",\n  \"descripcion\": \"Producto para validar sincronización\",\n  \"precio\": 10000,\n  \"stock\": 4,\n  \"imagen_url\": \"\"\n}"
+        },
+        "url": "{{baseUrl}}/api/catalogo/sincronizar"
+      }
+    },
+    {
+      "name": "Sincronizar Equipo 4",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalogo/sincronizar-equipo4"
+      }
+    }
+  ]
+}
