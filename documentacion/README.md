@@ -9,6 +9,7 @@ Esta carpeta reúne la documentación técnica y de gestión del proyecto Market
 3. [Arquitectura hexagonal](03-arquitectura-hexagonal.md)
 4. [Gestión ágil](04-gestion-agil.md)
 5. [Autenticación, seguridad y pruebas V&V – F08](05-autenticacion-seguridad-y-pruebas-vv-f08.md)
+6. [Arquitectura C4 y UML](06-arquitectura-c4-y-uml.md)
 
 ## Alcance y mantenimiento
 
