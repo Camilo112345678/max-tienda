@@ -123,6 +123,32 @@ function cargarCategorias() {
   }
 }
 
+// Sincroniza los selectores con el catálogo centralizado de categorías en Supabase.
+function cargarCategoriasServidor() {
+  if (typeof API_URL != "string" || API_URL == "") return;
+  fetch(API_URL + "/categorias")
+    .then(function (respuesta) {
+      if (!respuesta.ok) throw new Error("No se pudieron cargar las categorías");
+      return respuesta.json();
+    })
+    .then(function (datos) {
+      var elegida = selectCategoria.value;
+      var nombres = datos.map(function (item) { return item.nombre; }).filter(Boolean);
+      var opciones = '<option value="Todas">Todas las categorías</option>';
+      var lista = "";
+      nombres.forEach(function (nombre) {
+        opciones += '<option value="' + escapar(nombre) + '">' + escapar(nombre) + '</option>';
+        lista += '<option value="' + escapar(nombre) + '">';
+      });
+      selectCategoria.innerHTML = opciones;
+      document.getElementById("listaCategorias").innerHTML = lista;
+      if (nombres.indexOf(elegida) !== -1) selectCategoria.value = elegida;
+    })
+    .catch(function () {
+      // Si la tabla de categorías no está disponible, se conserva la lista derivada del catálogo.
+    });
+}
+
 // Devuelve los productos filtrados y ordenados (modo local, sin servidor)
 function filtrarLocal() {
   var texto = buscador.value.toLowerCase();
@@ -272,7 +298,7 @@ function pedirAlServidor() {
       // publicados para quitar del panel los que ya fueron desactivados en Supabase.
       productos = productosBase.slice();
       productosLocales = [];
-      var lista = datos.length ? [] : productosBase.slice();
+      var lista = [];
       for (var i = 0; i < datos.length; i++) {
         var p = convertirProducto(datos[i]);
         lista.push(p);
@@ -281,6 +307,7 @@ function pedirAlServidor() {
       }
       guardarProductos();
       cargarCategorias();
+      cargarCategoriasServidor();
       mostrarCarrito();
       dibujarProductos(lista);
       if (sesion) mostrarPanel();
@@ -887,6 +914,7 @@ document.getElementById("detalleProducto").addEventListener("click", function(e)
 if (modoApi) {
   // El catálogo público viene de la API; el panel mantiene publicaciones locales del vendedor.
   pedirAlServidor();
+  cargarCategoriasServidor();
   actualizarSesion();
 } else {
   cargarCategorias();
