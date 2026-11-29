@@ -28,7 +28,7 @@ def health():
                 "version": "1.1.1", "database": "connected"}
     except Exception as exc:
         return {"status": "degraded", "service": "catalogo", "team": "Equipo 7",
-                "version": "1.1.1", "database": "error", "detail": str(exc)[:300]}
+                "version": "1.1.1", "database": "error"}
 
 @app.get("/")
 def inicio():
@@ -38,6 +38,20 @@ def inicio():
         "catalogo": "/api/catalogo",
         "detalle": "/api/catalogo/{id}",
     }
+
+
+@app.get("/api/categorias")
+def obtener_categorias():
+    """Devuelve las categorías activas almacenadas en Supabase."""
+    try:
+        respuesta = (supabase.table("cat_categorias")
+                     .select("id,nombre")
+                     .eq("activo", True)
+                     .order("nombre")
+                     .execute())
+        return respuesta.data or []
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="No se pudieron consultar las categorías") from exc
 
 
 @app.get("/api/catalogo")
