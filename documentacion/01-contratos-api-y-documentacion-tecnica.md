@@ -39,6 +39,12 @@ Respuesta saludable (referencial):
 }
 ```
 
+### Consultar categorías
+
+**GET** `/api/categorias`
+
+Devuelve las categorías activas de `public.cat_categorias`, ordenadas por nombre. El frontend utiliza este recurso para poblar los filtros y el selector de categorías del panel vendedor.
+
 ### Consultar catálogo
 
 **GET** `/api/catalogo`
