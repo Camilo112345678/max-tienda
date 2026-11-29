@@ -79,7 +79,21 @@
           "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Tecnología\",\n  \"descripcion\": \"Registro de prueba para validar la API\",\n  \"precio\": 50000,\n  \"stock\": 3,\n  \"imagen_url\": \"\",\n  \"imagenes_url\": [],\n  \"nombre_vendedor\": \"Vendedor Postman\",\n  \"vendedor_email\": \"{{vendedorEmail}}\"\n}"
         },
         "url": "{{baseUrl}}/api/catalogo/vendedor"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La publicación responde correctamente', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "const producto = pm.response.json();",
+              "if (producto.id) pm.collectionVariables.set('productoId', producto.id);",
+              "if (producto.vendedor_id) pm.collectionVariables.set('vendedorId', producto.vendedor_id);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Actualizar producto",
