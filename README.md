@@ -38,7 +38,7 @@ copy .env.example .env         # en Mac/Linux: cp .env.example .env
 # abre .env y pega tu SUPABASE_URL y tu SUPABASE_KEY
 uvicorn main:app --reload
 ```
-Abre http://127.0.0.1:8000/docs para ver el Swagger y probar `GET /api/catalogo`.
+Abre http://127.0.0.1:8000/docs para ver Swagger. También están disponibles `GET /api/catalogo` y `GET /api/categorias`.
 
 ## 3. Subir el backend a Render
 1. Sube todo el proyecto a GitHub (`.env` no se sube, ya está en `.gitignore`).
@@ -70,7 +70,7 @@ Si `API_URL` está vacío, la página funciona sola en tu computador con product
 ## Endpoints
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/api/catalogo` | Lista productos. Filtros: `buscar` (nombre y descripción), `categoria`, `precio_max`, `orden` (`price_asc`, `price_desc`, `name_asc`, `recent`) |
+| GET | `/api/catalogo` | Lista productos. Filtros: `buscar` (nombre y descripción), `categoria`, `precio_max`, `orden` (`price_asc`, `price_desc`, `name_asc`, `recent`) |\n| GET | `/api/categorias` | Lista categorías activas desde `cat_categorias` |\n| GET | `/api/catalogo/{id}` | Consulta detalle de un producto activo; devuelve `agotado` si stock es 0 |\n| POST | `/api/catalogo/vendedor` | Publica un producto de vendedor |\n| PUT | `/api/catalogo/{id}` | Actualiza una publicación propia |\n| DELETE | `/api/catalogo/{id}` | Retira lógicamente una publicación propia |
 | POST | `/api/catalogo/sincronizar` | Lo llama el Equipo 4 al crear o modificar un producto |
 
 Cada producto trae `agotado: true` cuando `stock` es 0, y la página bloquea la compra.
@@ -89,3 +89,43 @@ Ejemplo para `sincronizar`:
   "imagen_url": "https://..."
 }
 ```
+
+
+## 5. Pruebas automatizadas
+
+Desde la carpeta `backend`, instala las dependencias y ejecuta:
+
+```bash
+pip install -r requirements.txt
+pytest -q
+```
+
+Las pruebas de `backend/tests/` validan el catálogo, el indicador de agotado, el detalle de productos y la consulta de categorías usando una capa de Supabase simulada.
+
+## 6. Postman
+
+Importa `postman/MAX-TIENDA.postman_collection.json` en Postman. La colección incluye salud, catálogo, filtros, categorías, detalle, publicación, edición, retiro y sincronización. Configura las variables de entorno y utiliza UUID de prueba propios para las operaciones de escritura.
+
+## 7. Docker Compose
+
+Crea `backend/.env` a partir de `backend/.env.example` y configura las credenciales de Supabase. Desde la raíz del repositorio ejecuta:
+
+```bash
+docker compose up --build
+```
+
+Frontend: http://localhost:8080  
+Backend: http://localhost:8000  
+Swagger: http://localhost:8000/docs
+
+Para detener los contenedores:
+
+```bash
+docker compose down
+```
+
+## 8. Documentación del proyecto
+
+Consulta [documentacion/README.md](documentacion/README.md) para el índice técnico, matriz de integración, arquitectura hexagonal, gestión ágil, seguridad y V&V. Los diagramas C4 y UML se encuentran en [documentacion/06-arquitectura-c4-y-uml.md](documentacion/06-arquitectura-c4-y-uml.md).
+
+La autenticación de vendedor incluida en el frontend es un flujo de demostración local. Para uso real, el inicio de sesión y la autorización de operaciones deben conectarse a la identidad central del Marketplace y validarse en el backend.
