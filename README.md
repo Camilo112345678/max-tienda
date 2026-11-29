@@ -77,7 +77,11 @@ Si `API_URL` está vacío, la página funciona sola en tu computador con product
 | Método | Ruta | Qué hace |
 |---|---|---|
 | GET | `/api/catalogo` | Lista productos. Filtros: `buscar` (nombre y descripción), `categoria`, `precio_max`, `orden` (`price_asc`, `price_desc`, `name_asc`, `recent`) |
-| GET | `/api/categorias` | Lista categorías activas desde `cat_categorias` |\n| GET | `/api/catalogo/{id}` | Consulta detalle de un producto activo; devuelve `agotado` si stock es 0 |\n| POST | `/api/catalogo/vendedor` | Publica un producto de vendedor |\n| PUT | `/api/catalogo/{id}` | Actualiza una publicación propia |\n| DELETE | `/api/catalogo/{id}` | Retira lógicamente una publicación propia |
+| GET | `/api/categorias` | Lista categorías activas desde `cat_categorias` |
+| GET | `/api/catalogo/{id}` | Consulta detalle de un producto activo; devuelve `agotado` si stock es 0 |
+| POST | `/api/catalogo/vendedor` | Publica un producto de vendedor |
+| PUT | `/api/catalogo/{id}` | Actualiza una publicación propia |
+| DELETE | `/api/catalogo/{id}` | Retira lógicamente una publicación propia |
 | POST | `/api/catalogo/sincronizar` | Lo llama el Equipo 4 al crear o modificar un producto |
 
 Cada producto trae `agotado: true` cuando `stock` es 0, y la página bloquea la compra.
