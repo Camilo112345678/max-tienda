@@ -18,7 +18,13 @@ max-tienda/
 │   ├── requirements.txt
 │   ├── schema.sql     <- tabla cat_productos
 │   ├── seed.sql       <- productos de ejemplo (opcional)
-│   └── .env.example
+│   ├── .env.example
+│   ├── Dockerfile
+│   └── tests/
+├── frontend/Dockerfile
+├── docker-compose.yml
+├── postman/MAX-TIENDA.postman_collection.json
+├── documentacion/
 └── README.md
 ```
 
@@ -70,7 +76,8 @@ Si `API_URL` está vacío, la página funciona sola en tu computador con product
 ## Endpoints
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/api/catalogo` | Lista productos. Filtros: `buscar` (nombre y descripción), `categoria`, `precio_max`, `orden` (`price_asc`, `price_desc`, `name_asc`, `recent`) |\n| GET | `/api/categorias` | Lista categorías activas desde `cat_categorias` |\n| GET | `/api/catalogo/{id}` | Consulta detalle de un producto activo; devuelve `agotado` si stock es 0 |\n| POST | `/api/catalogo/vendedor` | Publica un producto de vendedor |\n| PUT | `/api/catalogo/{id}` | Actualiza una publicación propia |\n| DELETE | `/api/catalogo/{id}` | Retira lógicamente una publicación propia |
+| GET | `/api/catalogo` | Lista productos. Filtros: `buscar` (nombre y descripción), `categoria`, `precio_max`, `orden` (`price_asc`, `price_desc`, `name_asc`, `recent`) |
+| GET | `/api/categorias` | Lista categorías activas desde `cat_categorias` |\n| GET | `/api/catalogo/{id}` | Consulta detalle de un producto activo; devuelve `agotado` si stock es 0 |\n| POST | `/api/catalogo/vendedor` | Publica un producto de vendedor |\n| PUT | `/api/catalogo/{id}` | Actualiza una publicación propia |\n| DELETE | `/api/catalogo/{id}` | Retira lógicamente una publicación propia |
 | POST | `/api/catalogo/sincronizar` | Lo llama el Equipo 4 al crear o modificar un producto |
 
 Cada producto trae `agotado: true` cuando `stock` es 0, y la página bloquea la compra.
