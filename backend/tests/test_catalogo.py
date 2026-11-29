@@ -1,7 +1,10 @@
 import importlib
 import sys
 import types
+from pathlib import Path
 from copy import deepcopy
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient
 
